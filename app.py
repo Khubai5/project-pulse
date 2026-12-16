@@ -79,6 +79,10 @@ view = tasks[tasks["workstream"].isin(chosen)]
 st.title(project.name)
 st.caption(f"Status as of {as_of:%A, %d %B %Y}")
 
+if not chosen:
+    st.info("Select at least one workstream in the sidebar to see the dashboard.")
+    st.stop()
+
 tab_overview, tab_schedule, tab_kpi, tab_risk, tab_report = st.tabs(
     ["Overview", "Schedule", "KPI trends", "Risk register", "Status report"]
 )

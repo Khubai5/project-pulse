@@ -149,14 +149,18 @@ def summarise(tasks: pd.DataFrame, as_of: pd.Timestamp, risk_rag: str = "Green")
 
 def workstream_summary(tasks: pd.DataFrame) -> pd.DataFrame:
     """One row per workstream with EVM indices and a RAG rating."""
-    work = tasks[~tasks["milestone"]]
+    work = tasks[~tasks["milestone"]].assign(
+        _complete=lambda d: (d["status"] == "Complete").astype(int),
+        _overdue=lambda d: (d["status"] == "Overdue").astype(int),
+        _at_risk=lambda d: (d["status"] == "At Risk").astype(int),
+    )
     g = work.groupby("workstream", sort=False)
     out = pd.DataFrame(
         {
             "Tasks": g.size(),
-            "Complete": g.apply(lambda d: int((d["status"] == "Complete").sum())),
-            "Overdue": g.apply(lambda d: int((d["status"] == "Overdue").sum())),
-            "At Risk": g.apply(lambda d: int((d["status"] == "At Risk").sum())),
+            "Complete": g["_complete"].sum(),
+            "Overdue": g["_overdue"].sum(),
+            "At Risk": g["_at_risk"].sum(),
             "Budget": g["budget"].sum(),
             "PV": g["pv"].sum(),
             "EV": g["ev"].sum(),
